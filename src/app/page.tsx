@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-
+import ModalContacto from "@/components/ModalContacto";
 interface Listing {
   id: string;
   user_id: string;
@@ -28,16 +28,9 @@ export default function HomeVeenuusavi() {
   const [categoria, setCategoria] = useState("todos");
   const [publicaciones, setPublicaciones] = useState<Listing[]>([]);
   const [cargando, setCargando] = useState(true);
-
-  const [fichaSeleccionada, setFichaSeleccionada] = useState<Listing | null>(null);
-  const [clientName, setClientName] = useState("");
-  const [clientPhone, setClientPhone] = useState("");
-  const [isMigrant, setIsMigrant] = useState(false);
-  const [notes, setNotes] = useState("");
-  const [enviandoLead, setEnviandoLead] = useState(false);
-  const [leadEnviado, setLeadEnviado] = useState(false);
-
-  useEffect(() => {
+  
+  const [fichaSeleccionada, setFichaSeleccionada] = useState<any>(null);
+    useEffect(() => {
     supabase
       .from("listings")
       .select("*, profiles(business_name, full_name, whatsapp)")
@@ -58,32 +51,6 @@ export default function HomeVeenuusavi() {
         item.location_zone?.toLowerCase().includes(busqueda.toLowerCase()))
   );
 
-  const handleEnviarProspecto = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!fichaSeleccionada) return;
-    setEnviandoLead(true);
-
-    const { error } = await supabase.from("leads").insert([
-      {
-        user_id: fichaSeleccionada.user_id,
-        listing_id: fichaSeleccionada.id,
-        client_name: clientName,
-        client_phone: clientPhone,
-        is_migrant: isMigrant,
-        stage: "contacto",
-        notes: notes,
-      },
-    ]);
-
-    setEnviandoLead(false);
-    if (!error) {
-      setLeadEnviado(true);
-      setClientName("");
-      setClientPhone("");
-      setNotes("");
-      setIsMigrant(false);
-    }
-};
   return (
     <div className="min-h-screen bg-[#F8F2E8] text-[#172B33] font-sans flex flex-col">
       <header className="bg-white/95 backdrop-blur-sm border-b border-[#77A5AD]/20 sticky top-0 z-40">
@@ -227,7 +194,45 @@ export default function HomeVeenuusavi() {
                             : "bg-rose-600"
                         }`}
                       >
-      <section id="herramientas" className="py-16 px-4 bg-white border-t border-[#77A5AD]/20">
+                        Semáforo {item.legal_status?.toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="text-lg font-bold text-[#123F49] mb-1">{item.title}</h3>
+                    {item.price && (
+                      <p className="text-xl font-extrabold text-[#FF955C] mb-2">
+                        ${Number(item.price).toLocaleString("es-MX")} {item.currency}
+                      </p>
+                    )}
+                    <p className="text-xs text-[#172B33]/75 mb-3">
+                      📍 {item.location_zone || "Tlaxiaco, Oaxaca"} {item.surface_m2 ? `· 📐 ${item.surface_m2} m²` : ""}
+                    </p>
+                    <p className="text-sm text-[#172B33]/80 line-clamp-3 mb-4 flex-1">
+                      {item.description}
+                    </p>
+                    <button
+                      onClick={() => setFichaSeleccionada(item)}
+                      className="w-full text-center bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] text-sm font-bold py-2.5 rounded-xl transition cursor-pointer mb-2"
+                    >
+                      Solicitar información (CRM)
+                    </button>
+                    <a
+                      href={"https://wa.me" + waFinal + "?text=" + msg}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full text-center bg-[#123F49] hover:bg-[#172B33] text-white text-sm font-bold py-2.5 rounded-xl transition"
+                    >
+                      Contactar por WhatsApp
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+<section id="herramientas" className="py-16 px-4 bg-white border-t border-[#77A5AD]/20">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-[#F8F2E8]/60 p-6 rounded-2xl border border-[#77A5AD]/25">
             <div className="font-bold text-[#123F49] text-lg mb-2">01 · Vitrina Digital Propia</div>
@@ -338,7 +343,7 @@ export default function HomeVeenuusavi() {
             </p>
           </div>
           <a
-            href="https://wa.me."
+            href="https://wa.me/521953185659"
             target="_blank"
             rel="noreferrer"
             className="bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] font-bold px-6 py-3 rounded-xl text-sm transition shrink-0"
@@ -372,6 +377,7 @@ export default function HomeVeenuusavi() {
           </div>
         </div>
       </footer>
+  <ModalContacto ficha={fichaSeleccionada} onClose={() => setFichaSeleccionada(null)} />
     </div>
   );
-}
+  }
