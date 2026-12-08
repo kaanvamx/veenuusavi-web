@@ -70,8 +70,7 @@ export default function HomeVeenuusavi() {
     if (!images || images.length === 0 || !images[0]) return fallback;
     if (images[0].includes("chatgpt.com")) return fallback;
     return images[0];
-  };
-
+    };
   return (
     <div className="min-h-screen bg-[#F8F2E8] text-[#172B33] font-sans flex flex-col">
       {/* Barra de Navegación Superior */}
