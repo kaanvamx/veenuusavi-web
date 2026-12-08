@@ -211,6 +211,12 @@ export default function HomeVeenuusavi() {
                     <p className="text-sm text-[#172B33]/80 line-clamp-3 mb-4 flex-1">
                       {item.description}
                     </p>
+                                        <Link
+                      href={"/ficha/" + item.id}
+                      className="w-full text-center bg-[#F8F2E8] hover:bg-[#eae0cf] text-[#123F49] text-sm font-bold py-2.5 rounded-xl transition mb-2"
+                    >
+                      Ver Ficha Técnica / PDF
+                    </Link>
                     <button
                       onClick={() => setFichaSeleccionada(item)}
                       className="w-full text-center bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] text-sm font-bold py-2.5 rounded-xl transition cursor-pointer mb-2"
