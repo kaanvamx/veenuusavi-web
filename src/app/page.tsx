@@ -53,24 +53,14 @@ export default function HomeVeenuusavi() {
     return coincideCat && coincideTexto;
   });
 
-  const obtenerUrlWhatsApp = (item: Listing) => {
-    const rawWa = item.profiles?.whatsapp || "5219531285659";
-    let limpio = rawWa.replace(/\D/g, "");
-    if (limpio.length === 10) limpio = "521" + limpio;
-    if (!limpio) limpio = "5219531285659";
-    const msg = encodeURIComponent(
-      `Hola, vi "${item.title}" en Veeñuusavi (${item.location_zone || "Tlaxiaco"}) y me gustaría recibir más información.`
-    );
-    return `https://wa.me{limpio}?text=${msg}`;
-  };
-
   const obtenerImagenValida = (images?: string[]) => {
     const fallback =
       "https://unsplash.com";
     if (!images || images.length === 0 || !images[0]) return fallback;
     if (images[0].includes("chatgpt.com")) return fallback;
     return images[0];
-    };
+  };
+
   return (
     <div className="min-h-screen bg-[#F8F2E8] text-[#172B33] font-sans flex flex-col">
       {/* Barra de Navegación Superior */}
