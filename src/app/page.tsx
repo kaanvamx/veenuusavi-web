@@ -343,7 +343,7 @@ export default function HomeVeenuusavi() {
             </p>
           </div>
           <a
-            href="https://wa.me/521953185659"
+            href="https://wa.me/5219531285659"
             target="_blank"
             rel="noreferrer"
             className="bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] font-bold px-6 py-3 rounded-xl text-sm transition shrink-0"
