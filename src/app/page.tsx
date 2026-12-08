@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 
 interface Listing {
   id: string;
+  user_id: string;
   vertical: string;
   title: string;
   description: string;
@@ -28,6 +29,14 @@ export default function HomeVeenuusavi() {
   const [publicaciones, setPublicaciones] = useState<Listing[]>([]);
   const [cargando, setCargando] = useState(true);
 
+  const [fichaSeleccionada, setFichaSeleccionada] = useState<Listing | null>(null);
+  const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
+  const [isMigrant, setIsMigrant] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [enviandoLead, setEnviandoLead] = useState(false);
+  const [leadEnviado, setLeadEnviado] = useState(false);
+
   useEffect(() => {
     supabase
       .from("listings")
@@ -49,9 +58,36 @@ export default function HomeVeenuusavi() {
         item.location_zone?.toLowerCase().includes(busqueda.toLowerCase()))
   );
 
+  const handleEnviarProspecto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fichaSeleccionada) return;
+    setEnviandoLead(true);
+
+    const { error } = await supabase.from("leads").insert([
+      {
+        user_id: fichaSeleccionada.user_id,
+        listing_id: fichaSeleccionada.id,
+        client_name: clientName,
+        client_phone: clientPhone,
+        is_migrant: isMigrant,
+        stage: "contacto",
+        notes: notes,
+      },
+    ]);
+
+    setEnviandoLead(false);
+    if (!error) {
+      setLeadEnviado(true);
+      setClientName("");
+      setClientPhone("");
+      setNotes("");
+      setIsMigrant(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F8F2E8] text-[#172B33] font-sans flex flex-col">
-      <header className="bg-white/95 backdrop-blur-sm border-b border-[#77A5AD]/20 sticky top-0 z-50">
+      <header className="bg-white/95 backdrop-blur-sm border-b border-[#77A5AD]/20 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <svg width="165" height="54" viewBox="0 0 360 125">
@@ -129,27 +165,6 @@ export default function HomeVeenuusavi() {
         </div>
       </section>
 
-      <section className="bg-white border-b border-[#77A5AD]/20 py-6 px-4">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <div>
-            <strong className="text-2xl font-extrabold text-[#123F49] block">100%</strong>
-            <span className="text-xs text-[#172B33]/75">Revisión bajo Semáforo Legal</span>
-          </div>
-          <div>
-            <strong className="text-2xl font-extrabold text-[#FF955C] block">0%</strong>
-            <span className="text-xs text-[#172B33]/75">Comisión en vitrina gratuita</span>
-          </div>
-          <div>
-            <strong className="text-2xl font-extrabold text-[#123F49] block">Directo</strong>
-            <span className="text-xs text-[#172B33]/75">Contacto inmediato a WhatsApp</span>
-          </div>
-          <div>
-            <strong className="text-2xl font-extrabold text-[#123F49] block">Mixteca y EE. UU.</strong>
-            <span className="text-xs text-[#172B33]/75">Atención local y a distancia</span>
-          </div>
-        </div>
-      </section>
-
       <section id="catalogo" className="py-14 px-4 max-w-7xl mx-auto w-full">
         <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
           <div>
@@ -213,69 +228,25 @@ export default function HomeVeenuusavi() {
                             : "bg-rose-600"
                         }`}
                       >
-                        Semáforo {item.legal_status?.toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-5 flex flex-col flex-1">
-                    <h3 className="text-lg font-bold text-[#123F49] mb-1">{item.title}</h3>
-                    {item.price && (
-                      <p className="text-xl font-extrabold text-[#FF955C] mb-2">
-                        ${Number(item.price).toLocaleString("es-MX")} {item.currency}
-                      </p>
-                    )}
-                    <p className="text-xs text-[#172B33]/75 mb-3">
-                      📍 {item.location_zone || "Tlaxiaco, Oaxaca"} {item.surface_m2 ? `· 📐 ${item.surface_m2} m²` : ""}
-                    </p>
-                    <p className="text-sm text-[#172B33]/80 line-clamp-3 mb-4 flex-1">
-                      {item.description}
-                    </p>
-                    <a
-                      href={"https://wa.me" + waFinal + "?text=" + msg}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="w-full text-center bg-[#123F49] hover:bg-[#172B33] text-white text-sm font-bold py-2.5 rounded-xl transition"
-                    >
-                      Contactar por WhatsApp
-                    </a>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
       <section id="herramientas" className="py-16 px-4 bg-white border-t border-[#77A5AD]/20">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <span className="text-xs uppercase tracking-widest text-[#FF955C] font-bold">
-              Herramientas Digitales
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#123F49] mt-1">
-              Todo lo que necesitas para vender con certeza en la Mixteca
-            </h2>
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-[#F8F2E8]/60 p-6 rounded-2xl border border-[#77A5AD]/25">
+            <div className="font-bold text-[#123F49] text-lg mb-2">01 · Vitrina Digital Propia</div>
+            <p className="text-sm text-[#172B33]/80">
+              Tu catálogo profesional listo para compartir por WhatsApp y redes sociales sin pagar desarrollo web.
+            </p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-[#F8F2E8]/60 p-6 rounded-2xl border border-[#77A5AD]/25">
-              <div className="font-bold text-[#123F49] text-lg mb-2">01 · Vitrina Digital Propia</div>
-              <p className="text-sm text-[#172B33]/80">
-                Tu catálogo profesional listo para compartir por WhatsApp y redes sociales sin pagar desarrollo web.
-              </p>
-            </div>
-            <div className="bg-[#F8F2E8]/60 p-6 rounded-2xl border border-[#77A5AD]/25">
-              <div className="font-bold text-[#123F49] text-lg mb-2">02 · Semáforo Legal Documental</div>
-              <p className="text-sm text-[#172B33]/80">
-                Clasificación clara (Verde, Amarillo o Rojo) para dar confianza sobre propiedad privada, sucesión o régimen comunal.
-              </p>
-            </div>
-            <div className="bg-[#F8F2E8]/60 p-6 rounded-2xl border border-[#77A5AD]/25">
-              <div className="font-bold text-[#123F49] text-lg mb-2">03 · Contacto Directo sin Intermediarios</div>
-              <p className="text-sm text-[#172B33]/80">
-                Los clientes te escriben directo a tu WhatsApp con el nombre de la propiedad o servicio que les interesa.
-              </p>
-            </div>
+          <div className="bg-[#F8F2E8]/60 p-6 rounded-2xl border border-[#77A5AD]/25">
+            <div className="font-bold text-[#123F49] text-lg mb-2">02 · Semáforo Legal Documental</div>
+            <p className="text-sm text-[#172B33]/80">
+              Clasificación clara (Verde, Amarillo o Rojo) para dar confianza sobre propiedad privada, sucesión o régimen comunal.
+            </p>
+          </div>
+          <div className="bg-[#F8F2E8]/60 p-6 rounded-2xl border border-[#77A5AD]/25">
+            <div className="font-bold text-[#123F49] text-lg mb-2">03 · CRM y Contacto Directo</div>
+            <p className="text-sm text-[#172B33]/80">
+              Recibe prospectos directamente en tu panel y atiéndelos por WhatsApp sin comisiones por contacto.
+            </p>
           </div>
         </div>
       </section>
@@ -299,7 +270,7 @@ export default function HomeVeenuusavi() {
             </div>
             <ul className="space-y-2 text-sm text-[#172B33]/85 mb-6 flex-1">
               <li>✓ Hasta 5 publicaciones activas</li>
-              <li>✓ Botón directo a tu WhatsApp</li>
+              <li>✓ Formulario CRM y botón a WhatsApp</li>
               <li>✓ Presencia en el catálogo regional</li>
             </ul>
             <Link
