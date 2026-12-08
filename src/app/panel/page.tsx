@@ -266,3 +266,38 @@ export default function PanelUsuario() {
           </h2>
           {misPublicaciones.length === 0 ? (
             <p className="text-sm text-[#172B33]/70 bg-white p-6 rounded-2xl border border-[#77A5AD]/30">
+                            Aún no has subido publicaciones. Usa el formulario de la izquierda para publicar tu primera ficha.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {misPublicaciones.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-white p-4 rounded-xl border border-[#77A5AD]/30 flex justify-between items-center gap-3"
+                >
+                  <div>
+                    <span className="text-[10px] font-bold uppercase bg-[#F8F2E8] text-[#123F49] px-2 py-0.5 rounded">
+                      {item.property_type || item.vertical}
+                    </span>
+                    <h3 className="font-bold text-sm text-[#123F49] mt-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-[#172B33]/70">
+                      {item.location_zone} {item.price ? `· $${Number(item.price).toLocaleString("es-MX")} MXN` : ""}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleEliminar(item.id)}
+                    className="text-xs text-rose-600 font-bold hover:underline cursor-pointer"
+                  >
+                    Borrar
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
