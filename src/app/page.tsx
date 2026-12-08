@@ -21,7 +21,6 @@ interface Listing {
     whatsapp: string;
   };
 }
-
 export default function HomeVeenuusavi() {
   const [busqueda, setBusqueda] = useState("");
   const [categoria, setCategoria] = useState("todos");
@@ -29,31 +28,27 @@ export default function HomeVeenuusavi() {
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    async function cargarCatalogo() {
-      const { data } = await supabase
-        .from("listings")
-        .select("*, profiles(business_name, full_name, whatsapp)")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-
-      if (data) setPublicaciones(data);
-      setCargando(false);
-    }
-    cargarCatalogo();
+    supabase
+      .from("listings")
+      .select("*, profiles(business_name, full_name, whatsapp)")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (data) setPublicaciones(data);
+        setCargando(false);
+      });
   }, []);
 
-  const filtrados = publicaciones.filter((item) => {
-    const coincideCat = categoria === "todos" || item.vertical === categoria;
-    const texto = busqueda.toLowerCase().trim();
-    const coincideTexto =
-      !texto ||
-      item.title?.toLowerCase().includes(texto) ||
-      item.description?.toLowerCase().includes(texto) ||
-      item.location_zone?.toLowerCase().includes(texto);
-    return coincideCat && coincideTexto;
-  });
+  const filtrados = publicaciones.filter(
+    (item) =>
+      (categoria === "todos" || item.vertical === categoria) &&
+      (!busqueda.trim() ||
+        item.title?.toLowerCase().includes(busqueda.toLowerCase()) ||
+        item.description?.toLowerCase().includes(busqueda.toLowerCase()) ||
+        item.location_zone?.toLowerCase().includes(busqueda.toLowerCase()))
+  );
 
-  return(     <div className="min-h-screen bg-[#F8F2E8] text-[#172B33] font-sans flex flex-col">
+  return (
       {/* Barra de Navegación Superior */}
       <header className="bg-white/95 backdrop-blur-sm border-b border-[#77A5AD]/20 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
