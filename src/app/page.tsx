@@ -225,3 +225,57 @@ export default function HomeVeenuusavi() {
                       Contactar por WhatsApp
                     </a>
                   </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Banner Migrantes */}
+      <section id="migrantes" className="bg-[#172B33] text-[#F8F2E8] py-14 px-4 mt-auto">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="md:w-2/3">
+            <span className="text-xs uppercase tracking-widest text-[#FF955C] font-bold">
+              Servicio Especializado a Distancia
+            </span>
+            <h3 className="text-2xl font-bold text-white mt-1 mb-3">
+              ¿Vives en EE. UU. o CDMX y quieres invertir en tu tierra?
+            </h3>
+            <p className="text-sm text-[#F8F2E8]/80 leading-relaxed">
+              Realizamos recorridos en video en tiempo real, levantamiento de comparables, revisión de expedientes y coordinación notarial para que adquieras tu patrimonio con total seguridad desde donde estés.
+            </p>
+          </div>
+          <a
+            href="https://wa.me."
+            target="_blank"
+            rel="noreferrer"
+            className="bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] font-bold px-6 py-3 rounded-xl text-sm transition"
+          >
+            Agendar asesoría a distancia
+          </a>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-[#123F49] text-[#F8F2E8]/80 py-8 px-4 border-t border-[#77A5AD]/20 text-sm">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div>
+            <strong className="text-white block text-sm">
+              Veeñuusavi Bienes Raíces y Servicios
+            </strong>
+            <span>Heroica Ciudad de Tlaxiaco, Oaxaca · WhatsApp: 953 128 5659</span>
+          </div>
+          <div className="flex gap-6">
+            <Link href="/registro" className="hover:text-white">
+              Publicar gratis
+            </Link>
+            <Link href="/login" className="hover:text-white">
+              Acceso asesores
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
