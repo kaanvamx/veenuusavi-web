@@ -83,7 +83,6 @@ export default function HomeVeenuusavi() {
       setNotes("");
       setIsMigrant(false);
     }
-  };
 
   return (
     <div className="min-h-screen bg-[#F8F2E8] text-[#172B33] font-sans flex flex-col">
