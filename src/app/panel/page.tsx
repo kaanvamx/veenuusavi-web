@@ -22,7 +22,21 @@ export default function PanelUsuario() {
   const [locationZone, setLocationZone] = useState("Tlaxiaco, Oaxaca");
   const [imageUrl, setImageUrl] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
 
+  const handleSubirFoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSubiendoFoto(true);
+    const ext = file.name.split(".").pop();
+    const fileName = Date.now() + "." + ext;
+    const { error } = await supabase.storage.from("propiedades").upload(fileName, file);
+    if (!error) {
+      const { data } = supabase.storage.from("propiedades").getPublicUrl(fileName);
+      setImageUrl(data.publicUrl);
+    }
+    setSubiendoFoto(false);
+  };
   useEffect(() => {
     async function cargarSesion() {
       const { data: { user } } = await supabase.auth.getUser();
@@ -105,7 +119,6 @@ export default function PanelUsuario() {
     await supabase.auth.signOut();
     router.push("/");
   };
-
   return (
     <div className="min-h-screen bg-[#F8F2E8] text-[#172B33]">
       <header className="bg-[#123F49] text-white px-6 py-4 flex flex-wrap justify-between items-center gap-4">
@@ -118,7 +131,15 @@ export default function PanelUsuario() {
         <div className="flex gap-4 items-center text-sm">
           <Link href="/" className="hover:underline">
             Ver portada pública
-          </Link>
+            </Link>
+          {profile?.slug && (
+            <Link
+              href={"/vitrina/" + profile.slug}
+              className="hover:underline text-[#FF955C] font-bold"
+            >
+              Mi vitrina pública
+            </Link>
+          )}
           <button
             onClick={handleCerrarSesion}
             className="bg-[#FF955C] text-[#172B33] font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer"
@@ -317,6 +338,15 @@ export default function PanelUsuario() {
 
               <div>
                 <label className="block text-xs font-bold text-[#123F49] mb-1">Enlace de foto (URL pública)</label>
+                                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleSubirFoto}
+                  className="w-full text-xs text-[#123F49] mb-2 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#123F49] file:text-white cursor-pointer"
+                />
+                {subiendoFoto && (
+                  <p className="text-xs text-[#FF955C] font-bold mb-1">Subiendo foto...</p>
+                )}
                 <input
                   type="url"
                   value={imageUrl}
