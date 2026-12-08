@@ -114,7 +114,6 @@ export default function PanelUsuario() {
       </header>
 
       <main className="max-w-5xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Formulario de Nueva Publicación */}
         <div className="bg-white p-6 rounded-2xl border border-[#77A5AD]/30 shadow-sm">
           <h2 className="text-xl font-bold text-[#123F49] mb-4">
             + Nueva publicación
@@ -261,9 +260,9 @@ export default function PanelUsuario() {
           </form>
         </div>
 
-        {/* Lista de mis publicaciones */}
         <div>
           <h2 className="text-xl font-bold text-[#123F49] mb-4">
             Mis publicaciones ({misPublicaciones.length})
           </h2>
           {misPublicaciones.length === 0 ? (
+            <p className="text-sm text-[#172B33]/70 bg-white p-6 rounded-2xl border border-[#77A5AD]/30">
