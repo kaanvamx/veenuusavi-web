@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import ModalContacto from "@/components/ModalContacto";
+import SeccionReferidos from "@/components/SeccionReferidos";
 interface Listing {
   id: string;
   user_id: string;
@@ -75,6 +76,7 @@ export default function HomeVeenuusavi() {
             <a href="#herramientas" className="hover:text-[#FF955C] transition">Herramientas</a>
             <a href="#precios" className="hover:text-[#FF955C] transition">Planes</a>
             <a href="#migrantes" className="hover:text-[#FF955C] transition">Paisanos</a>
+            <a href="#referidos" className="hover:text-[#FF955C] transition">Gana refiriendo</a>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -334,7 +336,7 @@ export default function HomeVeenuusavi() {
           </div>
         </div>
       </section>
-
+<SeccionReferidos />
       <section id="migrantes" className="bg-[#172B33] text-[#F8F2E8] py-14 px-4">
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="md:w-2/3">
