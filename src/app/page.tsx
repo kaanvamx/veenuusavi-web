@@ -359,7 +359,7 @@ export default function HomeVeenuusavi() {
         </div>
       </section>
 
-      <footer className="bg-[#123F49] text-[#F8F2E8]/85 py-10 px-4 border-t border-[#77A5AD]/20 text-sm mt-auto">
+           <footer className="bg-[#123F49] text-[#F8F2E8]/85 py-10 px-4 pr-20 border-t border-[#77A5AD]/20 text-sm mt-auto">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
           <div>
             <strong className="text-white block text-base">
@@ -368,21 +368,13 @@ export default function HomeVeenuusavi() {
             <span>Heroica Ciudad de Tlaxiaco, Oaxaca · WhatsApp: 953 128 5659</span>
           </div>
           <div className="flex gap-6 text-xs">
-            <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-[#FF955C]">
-              Facebook
-            </a>
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-[#FF955C]">
-              Instagram
-            </a>
-            <a href="https://tiktok.com" target="_blank" rel="noreferrer" className="hover:text-[#FF955C]">
-              TikTok
-            </a>
-            <Link href="/login" className="hover:text-[#FF955C]">
+            <Link href="/login" className="hover:text-[#FF955C] font-semibold">
               Acceso asesores
             </Link>
           </div>
         </div>
       </footer>
+      
   <ModalContacto ficha={fichaSeleccionada} onClose={() => setFichaSeleccionada(null)} />
     </div>
   );
