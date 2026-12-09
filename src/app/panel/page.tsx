@@ -114,6 +114,10 @@ export default function PanelUsuario() {
     await supabase.from("leads").update({ stage: nuevaEtapa }).eq("id", leadId);
     if (user) cargarDatos(user.id);
   };
+    const handleEliminarLead = async (leadId: string) => {
+    await supabase.from("leads").delete().eq("id", leadId);
+    if (user) cargarDatos(user.id);
+  };
 
   const handleCerrarSesion = async () => {
     await supabase.auth.signOut();
@@ -226,13 +230,19 @@ export default function PanelUsuario() {
                           <option value="cierre">5. Cierre / Vendido</option>
                         </select>
                         <a
-                          href={"https://wa.me" + waLink}
+                          href={"https://wa.me/" + waLink}
                           target="_blank"
                           rel="noreferrer"
                           className="bg-[#25D366] text-white font-bold px-3 py-1.5 rounded-lg text-xs"
                         >
                           WhatsApp
                         </a>
+                          <button
+                          onClick={() => handleEliminarLead(lead.id)}
+                          className="text-xs text-rose-600 font-bold hover:underline cursor-pointer px-2"
+                        >
+                          Borrar
+                        </button>
                       </div>
                     </div>
                   );
