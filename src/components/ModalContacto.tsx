@@ -21,6 +21,15 @@ export default function ModalContacto({
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setEnviando(true);
+
+    // 1. Obtener WhatsApp y correo del asesor dueño de la publicación
+    const { data: asesor } = await supabase
+      .from("profiles")
+      .select("whatsapp, email, full_name")
+      .eq("id", ficha.user_id)
+      .single();
+
+    // 2. Guardar en Supabase CRM
     const { error } = await supabase.from("leads").insert([
       {
         user_id: ficha.user_id,
@@ -32,8 +41,36 @@ export default function ModalContacto({
         notes: notes,
       },
     ]);
+
     setEnviando(false);
-    if (!error) setEnviado(true);
+    if (!error) {
+      setEnviado(true);
+
+      // 3. Notificar por correo electrónico al instante
+      const correoDestino = asesor?.email || "kaanvamx@gmail.com";
+      fetch("https://formsubmit.co" + correoDestino, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          _subject: "Tienes un cliente interesado para contactar ya - Veeñuusavi",
+          Alerta: "Tienes un cliente interesado para contactar ya",
+          Propiedad: ficha.title,
+          Cliente: clientName,
+          Telefono: clientPhone,
+          Paisano_Distancia: isMigrant ? "Sí (EE. UU. / CDMX)" : "No",
+          Mensaje: notes || "Sin notas adicionales",
+        }),
+      }).catch(() => {});
+
+      // 4. Abrir WhatsApp del asesor al instante con la frase exacta
+      const rawWa = asesor?.whatsapp || "5219531285659";
+      const digits = rawWa.replace(/\D/g, "");
+      const waAsesor = digits.length === 10 ? "521" + digits : digits || "5219531285659";
+      const textoWa = encodeURIComponent(
+        `Tienes un cliente interesado para contactar ya:\n• Propiedad: ${ficha.title}\n• Cliente: ${clientName}\n• Teléfono: ${clientPhone}\n• Nota: ${notes || "Solicita informes"}`
+      );
+      window.open("https://wa.me/" + waAsesor + "?text=" + textoWa, "_blank");
+    }
   }
 
   return (
@@ -55,7 +92,7 @@ export default function ModalContacto({
         {enviado ? (
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl text-sm">
             <strong className="block mb-1">¡Datos enviados con éxito!</strong>
-            Tu solicitud quedó registrada y el asesor te contactará pronto.
+            Se notificó al instante al asesor por WhatsApp y correo electrónico para atenderte de inmediato.
           </div>
         ) : (
           <form onSubmit={enviar} className="space-y-3">
@@ -95,7 +132,7 @@ export default function ModalContacto({
               disabled={enviando}
               className="w-full bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] font-bold py-2.5 rounded-xl text-sm cursor-pointer"
             >
-              {enviando ? "Enviando..." : "Enviar mis datos al asesor"}
+              {enviando ? "Notificando al asesor..." : "Enviar mis datos al asesor"}
             </button>
           </form>
         )}
