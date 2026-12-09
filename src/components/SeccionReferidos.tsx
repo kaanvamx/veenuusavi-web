@@ -9,18 +9,29 @@ export default function SeccionReferidos() {
   const [ubicacionTerreno, setUbicacionTerreno] = useState("");
   const [datosDueno, setDatosDueno] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [enviado, setEnviado] = useState(false);
+  const [mostrarModal, setMostrarModal] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [destinoAsignado, setDestinoAsignado] = useState("");
+  const [resumenWhatsApp, setResumenWhatsApp] = useState("");
 
   async function handleEnviarReferido(e: React.FormEvent) {
     e.preventDefault();
     setEnviando(true);
+    setErrorMsg("");
 
-    // 1. Buscar asesor más cercano según la ubicación/zona registrada en listings
+    // 1. Obtener perfil del dueño/administrador como respaldo principal
+    const { data: duenoProfile } = await supabase
+      .from("profiles")
+      .select("id, business_name, full_name")
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .single();
+
+    let asesorAsignadoId: string | null = duenoProfile?.id || null;
+    let etiquetaDestino = "Oficina Central Veeñuusavi (Para asignación directa)";
+
+    // 2. Buscar asesor más cercano según la ubicación/zona registrada
     const zonaBusqueda = ubicacionTerreno.trim();
-    let asesorAsignadoId: string | null = null;
-    let etiquetaDestino = "Asignación General (Oficina Central Veeñuusavi)";
-
     if (zonaBusqueda) {
       const { data: cercanos } = await supabase
         .from("listings")
@@ -50,14 +61,23 @@ export default function SeccionReferidos() {
     ]);
 
     setEnviando(false);
-    if (!error) {
-      setDestinoAsignado(etiquetaDestino);
-      setEnviado(true);
-      setNombreReferidor("");
-      setTelReferidor("");
-      setUbicacionTerreno("");
-      setDatosDueno("");
+
+    if (error) {
+      setErrorMsg("No se pudo guardar en este momento: " + error.message);
+      return;
     }
+
+    const msgWa = encodeURIComponent(
+      `Hola Veeñuusavi, acabo de registrar un REFERIDO (0.5% al cierre):\n• Referidor: ${nombreReferidor} (${telReferidor})\n• Tipo: ${tipoOperacion}\n• Ubicación: ${ubicacionTerreno}\n• Asignado a: ${etiquetaDestino}`
+    );
+
+    setResumenWhatsApp(msgWa);
+    setDestinoAsignado(etiquetaDestino);
+    setMostrarModal(true);
+    setNombreReferidor("");
+    setTelReferidor("");
+    setUbicacionTerreno("");
+    setDatosDueno("");
   }
 
   return (
@@ -85,7 +105,7 @@ export default function SeccionReferidos() {
               <span className="w-7 h-7 rounded-full bg-[#FF955C] text-[#172B33] font-extrabold flex items-center justify-center text-xs shrink-0">
                 2
               </span>
-              <span>El sistema lo asigna al <strong>asesor más cercano a la zona</strong> (o a asignación general).</span>
+              <span>El sistema lo asigna al <strong>asesor más cercano</strong> o directo a la oficina central de Veeñuusavi.</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="w-7 h-7 rounded-full bg-[#FF955C] text-[#172B33] font-extrabold flex items-center justify-center text-xs shrink-0">
@@ -104,107 +124,130 @@ export default function SeccionReferidos() {
             Comisión garantizada del 0.5% al concretarse el pago · Asignación automática por zona.
           </p>
 
-          {enviado ? (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-5 rounded-xl text-sm">
-              <strong className="block text-base mb-1">¡Referido registrado y asignado!</strong>
-              <p className="text-xs mb-2">
-                <strong>Ruta de atención:</strong> {destinoAsignado}
-              </p>
-              <p className="text-xs">
-                Tu derecho al <strong>0.5% de comisión al cierre y pago</strong> quedó respaldado con fecha y hora en nuestro CRM.
-              </p>
-              <button
-                onClick={() => setEnviado(false)}
-                className="block mt-3 text-xs font-bold underline cursor-pointer"
-              >
-                Registrar otro referido
-              </button>
+          {errorMsg && (
+            <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-xl text-xs mb-4 font-semibold">
+              {errorMsg}
             </div>
-          ) : (
-            <form onSubmit={handleEnviarReferido} className="space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-[#123F49] mb-1">
-                    Tu nombre (Quien refiere)
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={nombreReferidor}
-                    onChange={(e) => setNombreReferidor(e.target.value)}
-                    placeholder="Ej. Carlos Mendoza"
-                    className="w-full border border-[#77A5AD]/40 rounded-xl px-3 py-2 text-sm outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#123F49] mb-1">
-                    Tu WhatsApp (10 dígitos)
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={telReferidor}
-                    onChange={(e) => setTelReferidor(e.target.value)}
-                    placeholder="Ej. 9531234567"
-                    className="w-full border border-[#77A5AD]/40 rounded-xl px-3 py-2 text-sm outline-none"
-                  />
-                </div>
-              </div>
+          )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-[#123F49] mb-1">
-                    Tipo de referido
-                  </label>
-                  <select
-                    value={tipoOperacion}
-                    onChange={(e) => setTipoOperacion(e.target.value)}
-                    className="w-full bg-[#F8F2E8] rounded-xl px-3 py-2 text-sm font-semibold text-[#123F49] outline-none"
-                  >
-                    <option value="Venta de propiedad">Alguien que VENDE propiedad</option>
-                    <option value="Compra de propiedad">Alguien que COMPRA propiedad</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#123F49] mb-1">
-                    Ubicación / Zona de interés
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={ubicacionTerreno}
-                    onChange={(e) => setUbicacionTerreno(e.target.value)}
-                    placeholder="Ej. Tlaxiaco, Barrio San Pedro..."
-                    className="w-full border border-[#77A5AD]/40 rounded-xl px-3 py-2 text-sm outline-none"
-                  />
-                </div>
-              </div>
-
+          <form onSubmit={handleEnviarReferido} className="space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-[#123F49] mb-1">
-                  Datos del propietario o comprador y características
+                  Tu nombre (Quien refiere)
                 </label>
-                <textarea
-                  rows={3}
+                <input
+                  type="text"
                   required
-                  value={datosDueno}
-                  onChange={(e) => setDatosDueno(e.target.value)}
-                  placeholder="Nombre, teléfono del contacto y detalles del terreno o presupuesto de compra..."
+                  value={nombreReferidor}
+                  onChange={(e) => setNombreReferidor(e.target.value)}
+                  placeholder="Ej. Carlos Mendoza"
                   className="w-full border border-[#77A5AD]/40 rounded-xl px-3 py-2 text-sm outline-none"
                 />
               </div>
+              <div>
+                <label className="block text-xs font-bold text-[#123F49] mb-1">
+                  Tu WhatsApp (10 dígitos)
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={telReferidor}
+                  onChange={(e) => setTelReferidor(e.target.value)}
+                  placeholder="Ej. 9531234567"
+                  className="w-full border border-[#77A5AD]/40 rounded-xl px-3 py-2 text-sm outline-none"
+                />
+              </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={enviando}
-                className="w-full bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] font-bold py-3 rounded-xl text-sm transition cursor-pointer shadow-sm"
-              >
-                {enviando ? "Asignando referido..." : "Registrar referido (0.5% al cierre)"}
-              </button>
-            </form>
-          )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-[#123F49] mb-1">
+                  Tipo de referido
+                </label>
+                <select
+                  value={tipoOperacion}
+                  onChange={(e) => setTipoOperacion(e.target.value)}
+                  className="w-full bg-[#F8F2E8] rounded-xl px-3 py-2 text-sm font-semibold text-[#123F49] outline-none"
+                >
+                  <option value="Venta de propiedad">Alguien que VENDE propiedad</option>
+                  <option value="Compra de propiedad">Alguien que COMPRA propiedad</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#123F49] mb-1">
+                  Ubicación / Zona de interés
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={ubicacionTerreno}
+                  onChange={(e) => setUbicacionTerreno(e.target.value)}
+                  placeholder="Ej. Tlaxiaco, Barrio San Pedro..."
+                  className="w-full border border-[#77A5AD]/40 rounded-xl px-3 py-2 text-sm outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#123F49] mb-1">
+                Datos del propietario o comprador y características
+              </label>
+              <textarea
+                rows={3}
+                required
+                value={datosDueno}
+                onChange={(e) => setDatosDueno(e.target.value)}
+                placeholder="Nombre, teléfono del contacto y detalles del terreno o presupuesto de compra..."
+                className="w-full border border-[#77A5AD]/40 rounded-xl px-3 py-2 text-sm outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={enviando}
+              className="w-full bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] font-bold py-3 rounded-xl text-sm transition cursor-pointer shadow-sm"
+            >
+              {enviando ? "Registrando referido..." : "Registrar referido (0.5% al cierre)"}
+            </button>
+          </form>
         </div>
       </div>
+
+      {mostrarModal && (
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="bg-white max-w-md w-full rounded-2xl p-6 shadow-2xl border border-[#77A5AD]/30 text-center relative">
+            <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3 text-2xl font-bold">
+              ✓
+            </div>
+            <h3 className="text-xl font-extrabold text-[#123F49] mb-2">
+              ¡Referido enviado con éxito!
+            </h3>
+            <p className="text-sm text-[#172B33]/80 mb-3">
+              Tu información quedó registrada en nuestro sistema para garantizar tu <strong>0.5% de comisión</strong> al concretarse el pago de la operación.
+            </p>
+            <div className="bg-[#F8F2E8] p-3 rounded-xl text-xs text-[#123F49] font-semibold mb-4">
+              Asignación: {destinoAsignado}
+            </div>
+            <div className="flex flex-col gap-2">
+              <a
+                href={"https://wa.me/5219531285659?text=" + resumenWhatsApp}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full bg-[#25D366] text-white font-bold py-2.5 rounded-xl text-sm"
+              >
+                Notificar ahora por WhatsApp
+              </a>
+              <button
+                onClick={() => setMostrarModal(false)}
+                className="w-full bg-[#123F49] text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer"
+              >
+                Aceptar y cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
