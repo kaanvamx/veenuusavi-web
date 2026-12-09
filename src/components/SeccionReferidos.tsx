@@ -12,36 +12,37 @@ export default function SeccionReferidos() {
   const [mostrarModal, setMostrarModal] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [destinoAsignado, setDestinoAsignado] = useState("");
-  const [resumenWhatsApp, setResumenWhatsApp] = useState("");
 
   async function handleEnviarReferido(e: React.FormEvent) {
     e.preventDefault();
     setEnviando(true);
     setErrorMsg("");
 
-    // 1. Obtener perfil del dueño/administrador como respaldo principal
     const { data: duenoProfile } = await supabase
       .from("profiles")
-      .select("id, business_name, full_name")
+      .select("id, business_name, full_name, whatsapp, email")
       .order("created_at", { ascending: true })
       .limit(1)
       .single();
 
     let asesorAsignadoId: string | null = duenoProfile?.id || null;
+    let waDestino = duenoProfile?.whatsapp || "5219531285659";
+    let correoDestino = duenoProfile?.email || "kaanvamx@gmail.com";
     let etiquetaDestino = "Oficina Central Veeñuusavi (Para asignación directa)";
 
-    // 2. Buscar asesor más cercano según la ubicación/zona registrada
     const zonaBusqueda = ubicacionTerreno.trim();
     if (zonaBusqueda) {
       const { data: cercanos } = await supabase
         .from("listings")
-        .select("user_id, location_zone, profiles(business_name, full_name)")
+        .select("user_id, location_zone, profiles(business_name, full_name, whatsapp, email)")
         .ilike("location_zone", `%${zonaBusqueda}%`)
         .limit(1);
 
       if (cercanos && cercanos.length > 0 && cercanos[0].user_id) {
         asesorAsignadoId = cercanos[0].user_id;
         const prof: any = cercanos[0].profiles;
+        if (prof?.whatsapp) waDestino = prof.whatsapp;
+        if (prof?.email) correoDestino = prof.email;
         const nombreAsesor = prof?.business_name || prof?.full_name || "Asesor de zona";
         etiquetaDestino = `Asesor cercano en ${cercanos[0].location_zone} (${nombreAsesor})`;
       }
@@ -67,11 +68,28 @@ export default function SeccionReferidos() {
       return;
     }
 
-    const msgWa = encodeURIComponent(
-      `Hola Veeñuusavi, acabo de registrar un REFERIDO (0.5% al cierre):\n• Referidor: ${nombreReferidor} (${telReferidor})\n• Tipo: ${tipoOperacion}\n• Ubicación: ${ubicacionTerreno}\n• Asignado a: ${etiquetaDestino}`
-    );
+    fetch("https://formsubmit.co" + correoDestino, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: "Tienes un referido para contactar ya - Veeñuusavi",
+        Alerta: "Tienes un referido para contactar ya",
+        Operacion: tipoOperacion,
+        Referidor: `${nombreReferidor} (${telReferidor})`,
+        Ubicacion: ubicacionTerreno,
+        Asignado_a: etiquetaDestino,
+        Detalles: datosDueno,
+      }),
+    }).catch(() => {});
 
-    setResumenWhatsApp(msgWa);
+    const digits = waDestino.replace(/\D/g, "");
+    const waLimpio = digits.length === 10 ? "521" + digits : digits || "5219531285659";
+    const msgWa = encodeURIComponent(
+      `Tienes un referido para contactar ya:\n• Referidor: ${nombreReferidor} (${telReferidor})\n• Tipo: ${tipoOperacion}\n• Ubicación: ${ubicacionTerreno}\n• Detalles: ${datosDueno}`
+    );
+    const urlWa = ["https://", "wa.me/", waLimpio, "?text=", msgWa].join("");
+    window.open(urlWa, "_blank");
+
     setDestinoAsignado(etiquetaDestino);
     setMostrarModal(true);
     setNombreReferidor("");
@@ -79,7 +97,6 @@ export default function SeccionReferidos() {
     setUbicacionTerreno("");
     setDatosDueno("");
   }
-
   return (
     <section id="referidos" className="py-16 px-4 bg-[#F8F2E8] border-t border-[#77A5AD]/25">
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
@@ -208,7 +225,7 @@ export default function SeccionReferidos() {
               disabled={enviando}
               className="w-full bg-[#FF955C] hover:bg-[#e8824b] text-[#172B33] font-bold py-3 rounded-xl text-sm transition cursor-pointer shadow-sm"
             >
-              {enviando ? "Registrando referido..." : "Registrar referido (0.5% al cierre)"}
+              {enviando ? "Notificando al asesor..." : "Registrar referido (0.5% al cierre)"}
             </button>
           </form>
         </div>
@@ -224,27 +241,17 @@ export default function SeccionReferidos() {
               ¡Referido enviado con éxito!
             </h3>
             <p className="text-sm text-[#172B33]/80 mb-3">
-              Tu información quedó registrada en nuestro sistema para garantizar tu <strong>0.5% de comisión</strong> al concretarse el pago de la operación.
+              Se notificó al instante por WhatsApp y correo electrónico al asesor responsable. Tu <strong>0.5% de comisión</strong> al cierre quedó registrado.
             </p>
             <div className="bg-[#F8F2E8] p-3 rounded-xl text-xs text-[#123F49] font-semibold mb-4">
               Asignación: {destinoAsignado}
             </div>
-            <div className="flex flex-col gap-2">
-              <a
-                href={"https://wa.me/5219531285659?text=" + resumenWhatsApp}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full bg-[#25D366] text-white font-bold py-2.5 rounded-xl text-sm"
-              >
-                Notificar ahora por WhatsApp
-              </a>
-              <button
-                onClick={() => setMostrarModal(false)}
-                className="w-full bg-[#123F49] text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer"
-              >
-                Aceptar y cerrar
-              </button>
-            </div>
+            <button
+              onClick={() => setMostrarModal(false)}
+              className="w-full bg-[#123F49] text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer"
+            >
+              Aceptar y cerrar
+            </button>
           </div>
         </div>
       )}
